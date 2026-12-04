@@ -362,3 +362,43 @@ o3d12 15/20 at 95 % (RMS z 2.1); o4d20 7/20 (RMS z 10.3; sigma 0.04-0.66 x CR3 x
   lam_EF 5.0 / 5.2, lam_V 8.1 / 8.3. Config-weighted lam_E = lam_F: Table 2's smaller lam_E is the component weighting.
 - A joint Gaussian block likelihood under the full CR3 block covariance was tried first and is unusable for forces: the
   joint scale follows the ridge on the near-singular block (o3d12 17347 / 1749 / 185 at 1e-8 / 1e-6 / 1e-4; marginal 5.8).
+
+## Point-defect reweighting with early stopping (Facundo Costa, 2026-11-19 to 2026-12-04; `defect_irls/`, `results/defect_irls/`, `figures/defect_irls/`)
+
+Follows "Difference rows and IRLS (prototype, o3d12, 2026-11-01)": group IRLS on difference rows, now on both models, with
+a stopping rule from training data only. Method, results and figures: `defect_irls/README.md`.
+- **The first score failed (2026-11).** The prototype stopped on the mean |r| of the paired difference rows with one MD
+  run left out. Snapshot-to-snapshot scatter (0.2-0.35 eV per cell) dominates that score, not the bias: on the
+  energy-only sets it moved 0.695 → 0.686 while the defect QoIs moved by 0.1-0.2 eV, and most sets ran to the
+  iteration cap.
+- **The paired reference mostly fits 2-atom cells (2026-12-02).** 97 % of the defect snapshots pair with a 2-atom 'dia'
+  cell (scale ~108): they are hotter (F_rms 0.6-1.3 eV/Å) than any 16/54/128-atom bulk cell (<= 0.55). At the o4d20
+  benchmark the scaled partner carries +0.43 eV of the interstitial rows' error, the defect cell +0.06 eV. Over 23
+  earlier iterates these rows did not track the relaxed defect energies (r -0.14 to -0.56). The "knn" reference (mean of
+  the 20 nearest >= 54-atom cells in host volume per site and relative F², scale 1.7-4) tracks them per site at r
+  0.93-0.95 in sample. It is the large-partner variant of "Estimator case without DFT QoIs" (C).
+- **Leave-out.** The cached-Gram shortcut is unsafe on small models (o2d6 off by 1.3e-2; o3d12 Cholesky failed). A run
+  left out is now an explicit refit from complement QR factors (`linalg.py`), checked against explicit refits.
+- **Forces are not reweighted.** Reweighting near-defect forces (2026-11-24) improved their validation error
+  (0.074 → 0.066 eV/Å) but moved the dumbbell from -3.7 to -5.2 tol; E + V + F was no better than E + V.
+- **Target (2026-12-03).** With the zero-temperature intercept as the target, the snapshot errors met 0.05 eV by x4 while
+  the relaxed errors kept improving to x8-x16, so the bias-targeted IRLS stalled and the guard stopped every good model.
+  `plans/knn_ev_guard.json` (sha256 c8fa8d587d5ba76a, fixed after the knn_grid results; its "about" records this): IRLS on
+  energy difference rows and defect-cell virials, driven by each group's training mean |r| towards targets below what the
+  guard allows (0.01 eV per cell; virials x0.25 of the benchmark), gamma 0.25. The targets set the direction and the guard
+  the length. Selection: the lowest leave-one-run-out S with G <= 1.10.
+- **Result.** o4d20 keeps iteration 6 (multipliers: energies 4.5-5.1, virials 2.6-2.8; G 1.085). Defect errors
+  -0.111/-0.372/-0.412/-0.599 → -0.010/+0.061/-0.069/-0.253 eV (vacancy, dumbbell, hexagonal, tetrahedral). o3d12
+  keeps iteration 4 (G 1.093): -0.881/-1.181/-1.448/-1.738 → -0.230/-0.674/-0.482/-0.810 eV.
+- **Stopping replay (`stopse.py`, `results/defect_irls/stopping.json`).** Rule: stop at the first G > 1 + L or S above its
+  running minimum; keep the lowest S before. o4d20 stops at 7 (guard), keeps 6. S is lowest at 7 and rises from 8 by 0.7
+  paired SE, so the guard acts first. The gain over iteration 0 is 3.1 SE. o3d12
+  stops at 5 (guard), keeps 4 (gain 4.1 SE).
+- **Direct energy weighting (2026-12-03, `plans/abs_point_defects.json`, sha256 3ab4f97dc9629797).** The defect cells'
+  own energy rows at total weight x2-x128, one multiplier for all. o4d20 C44 leaves the 10 % tolerance at x16, C11 at
+  x32, B at x64; with the difference rows all four stay within 5 % to x64. At equal guard (x8, G 1.09) C44 is -9.0 %
+  against -4.7 %.
+- **Intervals (`cr3.py`).** The o4d20 benchmark reproduces the paper (15/20; half-widths to 3-4 digits; lam_F 6.176).
+  Kept fit: lam_F 3.409, 18/20, defects 4/4 (benchmark 1/4); the two misses (dE_sh, (100) surface) are the benchmark's.
+  o3d12: 19/20 against 17/20. The o3d12 jackknife here is 0.2-3 % wider than the paper's (cause not found; the paper's
+  o3d12 factor is SVD-compressed).

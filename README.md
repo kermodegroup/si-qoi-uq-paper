@@ -20,10 +20,12 @@ are part of [ace-jax](https://github.com/ACEsuit/ace-jax) 0.5.3; this repository
   descriptor-novelty groups, the accuracy-cost figure); `artifact/paper.py` generates the paper from `results/` only.
   `RECON.md` is the research log: decisions, checks and negative results, in order.
 - `bench/si_qoi_uq/results/`, `figures/`: every number and figure in the paper.
+- `bench/si_qoi_uq/defect_irls/`: point-defect reweighting with early stopping (difference rows, IRLS and a
+  leave-one-MD-run-out stopping rule). Its numbers are in `results/defect_irls/` and its figures in `figures/defect_irls/`.
 - `bench/si_qoi/`: the silicon QoI comparison and scoring (from ace-jax).
 - `bench/accuracy_cost/results/metrics.jsonl`, `bench/defect_uq/scoring/`: inputs and helpers taken from ace-jax.
 - `docs/dev/specs/`: the original specification of the study.
-- `tests/`: unit tests of the observable rows and the delta method.
+- `tests/`: unit tests of the observable rows, the delta method and `defect_irls`.
 
 ## Setup
 
@@ -31,6 +33,7 @@ are part of [ace-jax](https://github.com/ACEsuit/ace-jax) 0.5.3; this repository
 uv sync
 uv run pytest
 uv run python bench/si_qoi_uq/artifact/paper.py    # paper from results/ -> bench/si_qoi_uq/artifact/paper/index.html
+uv run python -m bench.si_qoi_uq.defect_irls.figures   # defect_irls figures from results/defect_irls/
 ```
 
 Rerunning the fits, committees and harness needs the GAP-18 silicon database and the Python 3 port of
