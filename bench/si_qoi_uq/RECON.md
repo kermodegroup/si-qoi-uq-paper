@@ -386,7 +386,10 @@ a stopping rule from training data only. Method, results and figures: `defect_ir
   `plans/knn_ev_guard.json` (sha256 c8fa8d587d5ba76a, fixed after the knn_grid results; its "about" records this): IRLS on
   energy difference rows and defect-cell virials, driven by each group's training mean |r| towards targets below what the
   guard allows (0.01 eV per cell; virials x0.25 of the benchmark), gamma 0.25. The targets set the direction and the guard
-  the length. Selection: the lowest leave-one-run-out S with G <= 1.10.
+  the length. Selection: the lowest leave-one-run-out S with G <= 1.10. The relaxed defect errors of the knn_grid points,
+  of the stalled bias-targeted IRLS, of per-site weights and of the November IRLS sets were known when this plan was
+  written, so the o4d20 numbers are not a blind test. The o3d12 runs used the plans unchanged (sha256 checked against
+  the o4d20 runs) and are the test of the frozen method.
 - **Result.** o4d20 keeps iteration 6 (multipliers: energies 4.5-5.1, virials 2.6-2.8; G 1.085). Defect errors
   -0.111/-0.372/-0.412/-0.599 → -0.010/+0.061/-0.069/-0.253 eV (vacancy, dumbbell, hexagonal, tetrahedral). o3d12
   keeps iteration 4 (G 1.093): -0.881/-1.181/-1.448/-1.738 → -0.230/-0.674/-0.482/-0.810 eV.
@@ -399,6 +402,30 @@ a stopping rule from training data only. Method, results and figures: `defect_ir
   x32, B at x64; with the difference rows all four stay within 5 % to x64. At equal guard (x8, G 1.09) C44 is -9.0 %
   against -4.7 %.
 - **Intervals (`cr3.py`).** The o4d20 benchmark reproduces the paper (15/20; half-widths to 3-4 digits; lam_F 6.176).
-  Kept fit: lam_F 3.409, 18/20, defects 4/4 (benchmark 1/4); the two misses (dE_sh, (100) surface) are the benchmark's.
+  Kept fit: lam_F 3.409, 18/20, defects 4/4 (benchmark 1/4; one configuration per cluster, as the paper; see the next
+  item); the two misses (dE_sh, (100) surface) are the benchmark's.
   o3d12: 19/20 against 17/20. The o3d12 jackknife here is 0.2-3 % wider than the paper's (cause not found; the paper's
   o3d12 factor is SVD-compressed).
+- **MD runs as jackknife clusters (`cr3.py --clusters runs`, `results/defect_irls/clusters.json`, Fig. 4).** The frames
+  of one MD run are correlated, so each of the 31 defect runs (8 interstitial, 20 vacancy, 3 divacancy) was also left out
+  as one cluster, every other configuration its own (1895 clusters). This is the run-level form of the untested remedy in
+  "Why the interstitial formation energies are confidently wrong" (clusters coarser than a configuration). Delta-method
+  sigma x lam_F for both clusterings (no committee for run clusters); lam_F recomputed: o4d20 benchmark 6.18 → 5.33, kept
+  3.41 → 3.16. Defect energies covered at 95 %, configurations → runs (CRPS in tolerance units): o4d20 benchmark 1/4 → 4/4
+  (2.90 → 2.47), kept 3/4 → 4/4 (0.74 → 1.00); o3d12 benchmark 1/4 → 2/4 (10.03 → 9.60), kept 2/4 → 4/4 (3.89 → 3.40).
+  Half-widths grow 1.7-1.9x for the o4d20 benchmark (0.26/0.61/0.59/0.64 eV) and 1.2-4.2x for the kept fit (dumbbell
+  ±1.21 eV): its up-weighted interstitial rows come from 8 runs, so this jackknife is itself noisy. Reading: the
+  benchmark is confidently wrong only with per-configuration clusters, and the kept fit's coverage gain (1/4 → 4/4)
+  depends on that choice; its accuracy and CRPS gains do not.
+- **All properties and costs (`results/defect_irls/overall.json`; tables in `defect_irls/README.md`).** Within
+  tolerance: o4d20 16 → 18/20 (gamma_us glide leaves it, 0.73 → 1.20 tol), o3d12 11 → 10/20 (six of eight phase
+  energies worse; hcp leaves tolerance, +0.14 → -2.27 tol). Test split: o4d20 E 3.50 → 3.66 meV/atom (+4.6 %), F 0.0816
+  → 0.0858 eV/Å (+5.1 %); o3d12 E 15.90 → 17.52 (+10.2 %), F 0.158 → 0.172 (+8.8 %). Phonon RMS +3 % / +6 %. Never
+  fitted (framework, CASTEP; `sulis/extra_tests.sbatch`): six di-interstitials (64-site cell) mean |err| o4d20 0.62 →
+  0.18 eV, o3d12 1.93 → 1.02; Sigma3(112) tilt grain boundary -6.3 % → +0.2 %, -33.8 % → -24.9 %.
+- **Vacancy migration barrier (not corrected).** The framework's NEB (`vacancy-path-ref`): o4d20 0.098 (benchmark),
+  0.103 (iteration 0), 0.154 eV (kept); o3d12 0.238 → 0.183. The framework has no CASTEP result of this NEB test; its
+  CASTEP vacancy path gives 0.654 eV. Energies along the linear path between the relaxed end points (a copy of
+  `vacancy-path-ref` without the rattle and the NEB, added to the framework checkout on Sulis only; not in this
+  repository, as the framework has no licence): o4d20 0.451, 0.433, 0.443 eV; o3d12 0.393 → 0.346. Both stay far below
+  the CASTEP value; the reweighting does not correct the barrier.
