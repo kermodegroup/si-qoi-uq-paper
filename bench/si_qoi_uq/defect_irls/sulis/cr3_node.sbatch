@@ -5,6 +5,7 @@
 #   2. harness  the 200 members, 32 processes x 4 cores (as committee.sh)
 #   3. assemble the paper's headline intervals and coverage
 # Usage (env): RUN=<base run> SET_DIR=<defect_irls set dir> SPEC=<SET:IT|benchmark> ROWS=<rows cache>
+#              [CLUSTERS=configs|runs: the jackknife clusters] [COMMITTEE=0: step 1 only (lam_F and the delta sigmas)]
 #              MEAN_SAMPLES=<SET_DIR/samples_<tag>.npz of the fit's harness run> OUT=<output dir> sbatch cr3_node.sbatch
 #SBATCH --job-name=si-cr3
 #SBATCH --account=su007-abp
@@ -30,11 +31,12 @@ sha256sum bench/si_qoi_uq/defect_irls/cr3.py
 F32=$(IFS=,; echo "${ALL[*]:0:32}")
 OMP_NUM_THREADS=32 OPENBLAS_NUM_THREADS=32 MKL_NUM_THREADS=32 taskset -c $F32 \
   python -m bench.si_qoi_uq.defect_irls.cr3 factor $RUN $SET_DIR $SPEC $OUT --rows-cache $ROWS --test $TEST \
-  --mean-samples $MEAN_SAMPLES > $OUT/factor_${SLURM_JOB_ID}.log 2>&1
+  --mean-samples $MEAN_SAMPLES --clusters ${CLUSTERS:-configs} > $OUT/factor_${SLURM_JOB_ID}.log 2>&1
 J=$(tail -n 1 $OUT/factor_${SLURM_JOB_ID}.log)
 SAMPLES=$(python -c "import json; print(json.load(open('$J'))['samples'])")
 TAG=$(python -c "import json; print(json.load(open('$J'))['tag'])")
 echo "factor done $(date -Is): $J"
+if [ "${COMMITTEE:-1}" = 0 ]; then echo "factor only (COMMITTEE=0): done $(date -Is)"; exit 0; fi
 
 NP=32; HT=$(( ${#ALL[@]} / NP ))
 export OMP_NUM_THREADS=$HT XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=$HT"

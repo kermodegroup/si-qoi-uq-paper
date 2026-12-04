@@ -1,9 +1,9 @@
-"""The defect_irls figures, from results/defect_irls/ (collect.py) and the paper's results/qoi_uq.csv only, in the paper's
-style (bench/si_qoi_uq/figures.py: its context, surface, inks and categorical slots).  Colours follow the entity in every
-figure: the benchmark (paper) fit slot 1, the kept IRLS fit slot 2, the difference rows at base weight slot 5, the
-defect energies weighted directly slot 3.
+"""The defect_irls figures and the README's tables of all properties, from results/defect_irls/ (collect.py) and the paper's
+results/qoi_uq.csv only.  The figures are in the paper's style (bench/si_qoi_uq/figures.py: its context, surface, inks and
+categorical slots).  Colours follow the entity in every figure: the benchmark (paper) fit slot 1, the kept IRLS fit slot 2,
+the difference rows at base weight slot 5, the defect energies weighted directly slot 3.
 
-    python -m bench.si_qoi_uq.defect_irls.figures      -> figures/defect_irls/fig{1..3}_*.{png,pdf}
+    python -m bench.si_qoi_uq.defect_irls.figures      -> figures/defect_irls/fig{1..4}_*.{png,pdf}; prints the table
 """
 import csv
 import json
@@ -16,18 +16,19 @@ from matplotlib.patches import Patch
 
 from .. import figures as F
 from ..assemble import Z95
-from ..propagate import COVER_KEYS
+from ..propagate import COVER_KEYS, PHONON
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 RES, OUT = HERE / "results" / "defect_irls", HERE / "figures" / "defect_irls"
 EL = ("diamond_bulk_modulus", "diamond_c11", "diamond_c12", "diamond_c44")
+DEFECTS = ("vacancy", "dumbbell", "hexagonal", "tetrahedral")
 LIGHT = "#d9d8d3"                                     # the standard-error band
 TOL_BAND = "#ecebe6"                                  # the tolerance band, as the paper's figures
 
 
 def load():
     R = {}
-    for n in ("sweeps", "intervals", "stopping"):
+    for n in ("sweeps", "intervals", "stopping", "clusters", "overall"):
         with open(RES / f"{n}.json") as fh:
             R[n] = json.load(fh)
     return R
@@ -207,10 +208,98 @@ def elastic_vs_weight(R, out=OUT, name="fig3_elastic_vs_weight"):
     return {"first_weight_out_of_tolerance": summary}
 
 
+def coverage_clusters(R, out=OUT, name="fig4_coverage_clusters"):
+    """Coverage of the four point defects when the jackknife leaves out one configuration at a time (the paper) or one
+    whole MD run at a time, for the benchmark and the kept fit of each model.  Delta-method sigma x lam_F for both
+    clusterings (like for like: the paper's headline takes the committee sigma for some properties, and there is no
+    committee with run clusters).  Bars: 95 % intervals of model - DFT; the grey band is the tolerance; DFT at 0.
+    Configuration clusters thin with open markers, MD-run clusters thick and filled."""
+    C = R["clusters"]
+    rows = (("benchmark", "configs_delta", 1, False), ("benchmark", "runs_delta", 1, True),
+            ("kept", "configs_delta", 2, False), ("kept", "runs_delta", 2, True))
+    lab = {"configs_delta": "one configuration left out", "runs_delta": "one MD run left out"}
+    models = [m for m in ("o4d20", "o3d12") if f"{m}_kept" in C]
+    fig, axes = plt.subplots(len(models), 4, figsize=F._size(11, 2.8 * len(models)), facecolor=F.SURFACE, squeeze=False,
+                             gridspec_kw={"hspace": 0.55, "wspace": 0.12})
+    cov = {}
+    for r, m in enumerate(models):
+        lo = min(C[f"{m}_{f}"]["err"][j] - C[f"{m}_{f}"][c]["half95"][j] for f, c, _, _ in rows for j in range(4))
+        hi = max(C[f"{m}_{f}"]["err"][j] + C[f"{m}_{f}"][c]["half95"][j] for f, c, _, _ in rows for j in range(4))
+        pad = 0.06 * (hi - lo)
+        for j, dname in enumerate(DEFECTS):
+            ax = axes[r, j]
+            F._style(ax)
+            ax.grid(axis="y", visible=False)
+            ax.grid(axis="x", color=F.GRID, lw=0.6)
+            tol = C[f"{m}_benchmark"]["tol"][j]
+            ax.axvspan(-tol, tol, color=TOL_BAND, zorder=0)
+            ax.axvline(0, color=F.MUTED, lw=0.8, zorder=1)
+            for i, (fit, c, slot, filled) in enumerate(rows):
+                d = C[f"{m}_{fit}"]
+                e, h, ok = d["err"][j], d[c]["half95"][j], d[c]["covered"][j]
+                y = len(rows) - 1 - i
+                ax.errorbar([e], [y], xerr=[h], fmt=F.MARK[slot], ms=5.5 if filled else 5, color=F.CAT[slot], ecolor=F.CAT[slot],
+                            elinewidth=2.4 if filled else 1.0, capsize=2.5, mfc=F.CAT[slot] if filled else F.SURFACE,
+                            mec=F.CAT[slot], mew=1.0, zorder=3)
+                if not ok:
+                    ax.text(e, y + 0.28, "misses", ha="center", va="bottom", fontsize=5.5, color=F.INK)
+                cov.setdefault((fit, c), {}).setdefault(m, []).append(bool(ok))
+            ax.set_xlim(lo - pad, hi + pad)
+            ax.set_ylim(-0.6, len(rows) - 0.2)
+            ax.set_yticks([])
+            ax.set_title(f"{m}: {dname}", color=F.INK, fontsize="small", loc="left")
+            ax.set_xlabel("model − DFT (eV)", color=F.INK, fontsize="x-small")
+    handles = [Line2D([], [], color=F.CAT[s], marker=F.MARK[s], ms=5.5 if fl else 5, lw=2.4 if fl else 1.0,
+                      mfc=F.CAT[s] if fl else F.SURFACE, mec=F.CAT[s]) for _, _, s, fl in rows]
+    labels = [f"{'benchmark' if fit == 'benchmark' else 'kept fit'}, {lab[c]}: "
+              + ", ".join(f"{sum(cov[(fit, c)][m])}/4 ({m})" for m in models) + " covered" for fit, c, _, _ in rows]
+    _legend_top(fig, handles, labels, 2, 0.3, bottom=0.09, left=0.02, right=0.99)
+    F._save(fig, out, name)
+    return {f"{fit} {c}": {m: f"{sum(v)}/4" for m, v in cov[(fit, c)].items()} for fit, c, _, _ in rows}
+
+
+def _md(k):
+    """A property's short name for a Markdown table: the paper's short name without TeX; phase energies as ΔE."""
+    s = F.short(k)
+    for a, b in (("$_{11}$", "11"), ("$_{12}$", "12"), ("$_{44}$", "44"), ("$_\\mathrm{us}$", "_us"), ("$_\\max$", "_max")):
+        s = s.replace(a, b)
+    return f"ΔE {s}" if k.startswith("dE_") else s
+
+
+def _minus(s):
+    return s.replace("-", "−")                        # the README's minus sign (numbers only: labels never pass here)
+
+
+def overall_table(R):
+    """Markdown of the README's tables: model - DFT over the tolerance for every property and fit (bold outside the
+    tolerance), then the totals, the test-split errors and the never-fitted structures."""
+    O = R["overall"]["fits"]
+    cols = (("o4d20_benchmark", "o4d20 benchmark"), ("o4d20_knn_EV_res_0", "o4d20 iteration 0"), ("o4d20_knn_EV_res_6", "o4d20 kept"),
+            ("o3d12_benchmark", "o3d12 benchmark"), ("o3d12_knn_EV_res_4", "o3d12 kept"))
+    head = "| | " + " | ".join(c for _, c in cols) + " |\n|---|" + "---|" * len(cols)
+    lines = ["| (model − DFT) / tolerance " + head[2:]]
+    for k, p0 in O[cols[0][0]]["properties"].items():
+        if p0["tol"] is not None:
+            x = [O[n]["properties"][k]["err_over_tol"] for n, _ in cols]
+            lines.append(f"| {_md(k)} | " + _minus(" | ".join(f"**{v:+.2f}**" if abs(v) > 1 else f"{v:+.2f}" for v in x)) + " |")
+    rows = (("within tolerance", lambda o: f"{o['within_tolerance']} of {o['n_with_tolerance']}"),
+            ("in their 95 % interval", lambda o: f"{o['covered95']} of {o['n_with_tolerance']}"),
+            ("guard G", lambda o: f"{o['G']:.3f}"),
+            ("test energy error (meV/atom)", lambda o: f"{o['test']['E_meV_atom']:.2f}"),
+            ("test force error (eV/Å)", lambda o: f"{o['test']['F_eV_A']:.4f}"),
+            ("phonon RMS error (THz)", lambda o: f"{o['properties'][PHONON]['err']:.3f}"),
+            ("6 di-interstitials, mean abs. error (eV)", lambda o: f"{o['never_fitted']['diinterstitial_mean_abs_err']:.2f}"),
+            ("Σ3(112) grain boundary, error", lambda o: f"{100 * o['never_fitted']['gb_rel_err']:+.1f} %"))
+    lines += ["", "| totals, test split, never-fitted structures " + head[2:]]
+    lines += [f"| {lab} | " + _minus(" | ".join(f(O[n]) for n, _ in cols)) + " |" for lab, f in rows]
+    print("\n".join(lines))
+    return {n: f"{O[n]['within_tolerance']}/{O[n]['n_with_tolerance']} within tolerance" for n, _ in cols}
+
+
 def main():
     F.set_context("paper")
     R = load()
-    for f in (defect_intervals, stopping, elastic_vs_weight):
+    for f in (defect_intervals, stopping, elastic_vs_weight, coverage_clusters, overall_table):
         print(f.__name__, json.dumps(f(R)))
     print("wrote", OUT)
 

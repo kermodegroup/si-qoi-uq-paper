@@ -399,3 +399,30 @@ def test_stopse_replay_extend_and_jackknife():
     se = standard_errors(eng, spec, recs)
     assert len(se["per_iter"]) == len(recs) and se["runs"] == len(runs) and set(se["limits"]) == {"0.05", "0.10", "0.15"}
     assert all(p["se_S"] > 0 for p in se["per_iter"])
+
+
+def test_problem_jackknife_by_runs():
+    """by='runs': each defect run is one cluster, every other config its own; L L^T is the delete-one-cluster jackknife
+    of explicit refits."""
+    from bench.si_qoi_uq.defect_irls.cr3 import problem_jackknife, var_mult
+    P, lam, _, fixed_rows = _problem()
+    mult = {"E_a": 3.0, "E_b": 1.5, "V_a": 2.0}
+    th, _, L, b_rel = problem_jackknife(P, mult, chunk=7, by="runs")
+    assert b_rel < 1e-10
+    m = var_mult(P.groups, P.gid, mult)[P.groupV]
+    live = np.flatnonzero(m > 0)
+    C = len(P.nat)
+    runs = [list(cl["cfgs"]) for cl in P.clusters if cl["kind"] == "defect"]
+    inrun = {c for r in runs for c in r}
+    groups = runs + [[c] for c in range(C) if c not in inrun]
+    d = []
+    for g in groups:
+        keep = [x for x in range(C) if x not in g]
+        X, y, w, _ = fixed_rows(keep)
+        r = live[~np.isin(P.cfgV[live], g)]
+        d.append(th - _ridge([(X, y, w), (P.PV[r], P.yV[r], P.wV[r] * m[r])], lam))
+    d = np.array(d)
+    d -= d.mean(0)
+    G = len(groups)
+    assert L.shape[1] == G < C
+    np.testing.assert_allclose(L @ L.T, (G - 1) / G * d.T @ d, rtol=1e-7, atol=1e-12)

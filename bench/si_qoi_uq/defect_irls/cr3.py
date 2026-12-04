@@ -10,13 +10,16 @@ factor    CR3, the delete-one-configuration jackknife of the fit's own weighted 
           that vanish by site symmetry dropped); the delta-method sigma |L^T g| of every smooth QoI
           (propagate.delta_rows, from the mean model's own relaxed harness frames); and K = 200 members theta + L xi
           drawn at lam = 1 (run.py: seed 20261031) for the harness.
+          --clusters runs: every defect MD run (the leave-one-run-out folds of data.load, scheme "runs") is one cluster
+          with all its configurations, every other configuration its own cluster (the frames of one run are not
+          independent). The paper and the default use one cluster per configuration.
 assemble  per QoI the paper's headline (section 4c, assemble.model_tables): sigma = the delta sigma, or the lam = 1
           committee SD (>= 50 finished members, ddof 1) where the two differ by more than 10 % or there is no delta
           row; times lam_F; interval Q_hat +- 1.96 sigma around the mean model's harness value; covered when
           |Q_hat - DFT| <= 1.96 sigma.
 
     python -m bench.si_qoi_uq.defect_irls.cr3 factor RUN_DIR SET_DIR SPEC OUT_DIR --rows-cache ROWS --test TEST_XYZ \\
-        --mean-samples SET_DIR/samples_<tag>.npz
+        --mean-samples SET_DIR/samples_<tag>.npz [--clusters configs|runs]
     python -m bench.si_qoi_uq.defect_irls.cr3 assemble OUT_DIR/<tag>.json
 SPEC: SET:IT (history index IT of set SET in SET_DIR/defect_irls.json) or benchmark. --mean-samples: the samples file
 of the harness run of that fit (defect_irls.qoi writes it), whose relaxed frames the delta rows use.
@@ -78,9 +81,11 @@ def cr3_factor(R, theta, clusters, C, chunk=20000):
     return D * np.sqrt((C - 1) / C), float(np.linalg.norm(b - At) / np.linalg.norm(At))
 
 
-def problem_jackknife(P, mult, chunk=20000):
+def problem_jackknife(P, mult, chunk=20000, by="configs"):
     """(theta, R, L, b_rel) of the difference-row fit of Problem P at group multipliers `mult` (Engine.state's rule);
-    A = R^T R is its normal matrix."""
+    A = R^T R is its normal matrix. by="configs": one cluster per training configuration (the paper's CR3); by="runs":
+    every defect MD run of P.clusters (kind "defect") is one cluster with all its configurations, every other
+    configuration its own cluster (the frames of one run are not independent)."""
     from .linalg import solve_r
     m = var_mult(P.groups, P.gid, mult)[P.groupV]
     live = m > 0
@@ -91,13 +96,22 @@ def problem_jackknife(P, mult, chunk=20000):
     for r in np.flatnonzero(live):
         own[int(P.cfgV[r])].append(r)
 
+    if by == "configs":
+        groups = [[c] for c in range(C)]
+    elif by == "runs":
+        runs = [sorted(int(x) for x in cl["cfgs"]) for cl in P.clusters if cl["kind"] == "defect"]
+        inrun = {c for r in runs for c in r}
+        groups = runs + [[c] for c in range(C) if c not in inrun]
+    else:
+        raise ValueError(by)
+
     def blocks():
-        for c in range(C):
-            X, y, w, _ = P.fixed_rows([c])
-            r = np.asarray(own[c], int)
+        for cs in groups:
+            X, y, w, _ = P.fixed_rows(cs)
+            r = np.asarray([x for c in cs for x in own[c]], int)
             yield (np.vstack([X * w[:, None], P.PV[r] * mw[r, None]]), np.concatenate([y * w, P.yV[r] * mw[r]]))
 
-    L, b_rel = cr3_factor(R, theta, blocks(), C, chunk)
+    L, b_rel = cr3_factor(R, theta, blocks(), len(groups), chunk)
     return theta, R, L, b_rel
 
 
@@ -127,9 +141,12 @@ def cmd_factor(a):
         label, mult, th_ref = f"{nm}_{it}", h["mult"], np.load(a.set_dir / f"thetas_{nm}.npy")[int(it)]
     a.out.mkdir(parents=True, exist_ok=True)
     log(f"{a.run.name} {a.set_dir} {a.spec}: multipliers {mult}; data {res['data']}")
+    if a.clusters == "runs" and res["data"].get("scheme", "runs") != "runs":
+        raise SystemExit("--clusters runs needs the run's validation folds to be the MD runs (scheme 'runs')")
     P, _ = load(a.run, a.out, log, rows_cache=a.rows_cache, **res["data"])
 
-    th_r, R, L, b_rel = problem_jackknife(P, mult)
+    th_r, R, L, b_rel = problem_jackknife(P, mult, by=a.clusters)
+    log(f"jackknife clusters: {a.clusters} ({L.shape[1]} columns)")
     # The engine solved the same rows by another QR route; at cond(A) ~ 1e10 the coefficients differ at ~1e-6 along
     # ill-determined directions while the fit does not: compare in the fit's own metric |R d| / |R theta|.
     rel = float(np.linalg.norm(th_r - th_ref) / np.linalg.norm(th_ref))
@@ -166,14 +183,15 @@ def cmd_factor(a):
 
     xi = np.random.default_rng(SEED).standard_normal((K, L.shape[1]))
     ths = theta[None] + xi @ L.T
-    tag = f"dirls_cr3_{a.run.name}_{label}_{hashlib.sha256(ths.tobytes()).hexdigest()[:12]}"
+    runs = "_runs" if a.clusters == "runs" else ""
+    tag = f"dirls_cr3_{a.run.name}_{label}{runs}_{hashlib.sha256(ths.tobytes()).hexdigest()[:12]}"
     sf = a.out / f"samples_{tag}.npz"
     save_samples(sf, tag, a.run / "model.npz", ths, lin, theta_mean=theta, seed=SEED)
     np.savez(a.out / f"{tag}_factor.npz", L=L, theta=theta, keys=np.array(sorted(G)), G=np.stack([G[k] for k in sorted(G)]))
     out = {"model": a.run.name, "set_dir": str(a.set_dir), "spec": a.spec, "multipliers": mult, "tag": tag,
            "samples": str(sf), "K": K, "seed": SEED, "mean_name": mean_name, "theta_rel_vs_stored": rel, "fit_metric_rel_vs_stored": relA,
            "rows_check": b_rel, "C": int(L.shape[1]), "p": int(L.shape[0]), "lam": lam, "n_dropped": int(ts["n_dropped"]),
-           "sigma_delta_lam1": sd, "a0": float(extra["a0"]),
+           "sigma_delta_lam1": sd, "a0": float(extra["a0"]), "clusters": a.clusters,
            "checks": {k: [None if v[0] is None else float(v[0]), None if v[1] is None else float(v[1]), v[2]]
                       for k, v in checks.items()}, "seconds": time.time() - t0}
     json.dump(out, open(a.out / f"{tag}.json", "w"), indent=1)
@@ -225,6 +243,8 @@ def main():
     f.add_argument("--rows-cache", type=pathlib.Path, required=True)
     f.add_argument("--test", type=pathlib.Path, required=True)
     f.add_argument("--mean-samples", type=pathlib.Path, required=True)
+    f.add_argument("--clusters", choices=("configs", "runs"), default="configs",
+                   help="jackknife clusters: training configurations (the paper) or whole defect MD runs")
     s = sub.add_parser("assemble")
     s.add_argument("json", type=pathlib.Path)
     a = ap.parse_args()
