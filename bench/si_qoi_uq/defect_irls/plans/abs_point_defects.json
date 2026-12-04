@@ -1,0 +1,65 @@
+{
+ "about": [
+  "Ablation fixed on 2026-12-03 (Facundo's request): raise the weight of the defect cells' own energies, with no bulk reference.",
+  "Rows (data ref 'none'): each defect cell's energy row is duplicated with multiplier m, so that energy's total weight is",
+  "sqrt(1 + m^2) x its base weight; m = sqrt(M^2 - 1) gives total weights M = 2, 4, 8, 16, 32, 64, 128 x base.",
+  "One multiplier for all three defect classes, as in knn_grid, so the two grids differ only in the reference.",
+  "Guard: the same 200 configs as the knn sets (guard_ref 'knn' leaves the knn reference cells out of the guard pool).",
+  "Rule, tolerances (0.05 eV per defect cell, here on absolute energies) and selection as plans/knn_point_defects.json.",
+  "Every grid point gets the full property harness; the relaxed QoIs are never used for fitting or stopping."
+ ],
+ "data": {
+  "ref": "none",
+  "k": 20,
+  "pool_min": 54,
+  "v_scale": 0.3,
+  "host": true,
+  "site_groups": false,
+  "scheme": "runs",
+  "guard_ref": "knn"
+ },
+ "rule": {
+  "target": "bias",
+  "gamma": 0.5,
+  "one_sided": true,
+  "cap": 10000.0,
+  "floor_se": true,
+  "max_iter": 30,
+  "patience": 3,
+  "delta": 0.01,
+  "tol_w": 0.01,
+  "guard": 0.1,
+  "guard_stop": 0.15,
+  "limits": [
+   0.05,
+   0.1,
+   0.15
+  ],
+  "select": "first_feasible"
+ },
+ "sets": [
+  {
+   "name": "abs_grid",
+   "rows": "diff",
+   "grid": [
+    1.7320508,
+    3.8729833,
+    7.9372539,
+    15.9687194,
+    31.9843712,
+    63.992187,
+    127.9960937
+   ],
+   "groups": [
+    "E_interstitial",
+    "E_vacancy",
+    "E_divacancy"
+   ],
+   "tol": {
+    "E_interstitial": 0.05,
+    "E_vacancy": 0.05,
+    "E_divacancy": 0.05
+   }
+  }
+ ]
+}

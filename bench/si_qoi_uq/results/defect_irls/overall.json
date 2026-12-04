@@ -1,0 +1,686 @@
+{
+ "fits": {
+  "o4d20_benchmark": {
+   "model": "o4d20",
+   "iterate": null,
+   "G": 1.0,
+   "test": {
+    "E_meV_atom": 3.5032494293600713,
+    "F_eV_A": 0.08161502246175206
+   },
+   "within_tolerance": 16,
+   "n_with_tolerance": 20,
+   "covered95": 15,
+   "properties": {
+    "diamond_bulk_modulus": {
+     "err": -1.3799066492816792,
+     "tol": 8.85966966666666,
+     "err_over_tol": -0.15575147846351384
+    },
+    "diamond_c11": {
+     "err": -1.9706012011791643,
+     "tol": 15.328990999999988,
+     "err_over_tol": -0.12855387554074277
+    },
+    "diamond_c12": {
+     "err": -1.0845593733329295,
+     "tol": 5.625008999999995,
+     "err_over_tol": -0.19281024676279282
+    },
+    "diamond_c44": {
+     "err": -1.568380858737271,
+     "tol": 7.217693000000001,
+     "err_over_tol": -0.2172966983684774
+    },
+    "dE_beta-Sn (meV/at)": {
+     "err": -1.0688713974786879,
+     "tol": 10.0,
+     "err_over_tol": -0.10688713974786879
+    },
+    "dE_sh (meV/at)": {
+     "err": -2.473170458728191,
+     "tol": 10.0,
+     "err_over_tol": -0.2473170458728191
+    },
+    "dE_hex_diamond (meV/at)": {
+     "err": -0.35730274572642884,
+     "tol": 10.0,
+     "err_over_tol": -0.035730274572642884
+    },
+    "dE_bc8 (meV/at)": {
+     "err": -3.1465566867439065,
+     "tol": 10.0,
+     "err_over_tol": -0.31465566867439065
+    },
+    "dE_st12 (meV/at)": {
+     "err": -3.9817291538781774,
+     "tol": 10.0,
+     "err_over_tol": -0.39817291538781774
+    },
+    "dE_hcp (meV/at)": {
+     "err": -1.0124987379356298,
+     "tol": 10.0,
+     "err_over_tol": -0.10124987379356298
+    },
+    "dE_fcc (meV/at)": {
+     "err": 3.2756652387035956,
+     "tol": 10.0,
+     "err_over_tol": 0.32756652387035956
+    },
+    "dE_bcc (meV/at)": {
+     "err": 0.8749272322177148,
+     "tol": 10.0,
+     "err_over_tol": 0.08749272322177148
+    },
+    "vacancy_energy": {
+     "err": -0.11147570829780307,
+     "tol": 0.1,
+     "err_over_tol": -1.1147570829780307
+    },
+    "dumbbell_interstitial_energy": {
+     "err": -0.3716029252464068,
+     "tol": 0.1,
+     "err_over_tol": -3.716029252464068
+    },
+    "hexagonal_interstitial_energy": {
+     "err": -0.4120234513684409,
+     "tol": 0.1,
+     "err_over_tol": -4.120234513684409
+    },
+    "tetrahedral_interstitial_energy": {
+     "err": -0.5987198306102073,
+     "tol": 0.1,
+     "err_over_tol": -5.987198306102073
+    },
+    "surface_100 (J/m2)": {
+     "err": -0.03953018807047215,
+     "tol": 0.10862534103237009,
+     "err_over_tol": -0.3639131320074958
+    },
+    "gamma_us glide (J/m2)": {
+     "err": 0.12778479515180408,
+     "tol": 0.17422302405368117,
+     "err_over_tol": 0.7334552700246515
+    },
+    "gamma_us shuffle (J/m2)": {
+     "err": -0.14719741960479138,
+     "tol": 0.16083041989252223,
+     "err_over_tol": -0.9152336958590214
+    },
+    "decohesion_max_stress": {
+     "err": -0.004916800882394268,
+     "tol": 0.018907239186874755,
+     "err_over_tol": -0.2600485895268871
+    },
+    "phonon_f rms vs DFT (THz)": {
+     "err": 0.15331071182421233,
+     "tol": null,
+     "err_over_tol": null
+    }
+   },
+   "never_fitted": {
+    "harness_name": "SIQ_dirls_knn_E_benchmark",
+    "diinterstitial_err": {
+     "EXT": -0.6520935539068624,
+     "TT": -1.2131450675686928,
+     "XEX": -0.30437449336166633,
+     "XT": -0.5774205160607897,
+     "W": -0.5525250541359412,
+     "XX3": -0.41618834662295523
+    },
+    "diinterstitial_mean_abs_err": 0.6192911719428179,
+    "gb_energy": 0.05468698275420049,
+    "gb_rel_err": -0.06266287347289684,
+    "vacancy_neb_barrier": 0.097987835188178
+   }
+  },
+  "o4d20_knn_EV_res_0": {
+   "model": "o4d20",
+   "iterate": 0,
+   "G": 1.0060112486995494,
+   "test": {
+    "E_meV_atom": 3.5267975427814666,
+    "F_eV_A": 0.08204236352289233
+   },
+   "within_tolerance": 17,
+   "n_with_tolerance": 20,
+   "covered95": 18,
+   "properties": {
+    "diamond_bulk_modulus": {
+     "err": -0.5702575645553338,
+     "tol": 8.85966966666666,
+     "err_over_tol": -0.06436555605462953
+    },
+    "diamond_c11": {
+     "err": -0.5045357993933521,
+     "tol": 15.328990999999988,
+     "err_over_tol": -0.03291382970955835
+    },
+    "diamond_c12": {
+     "err": -0.6031184471363247,
+     "tol": 5.625008999999995,
+     "err_over_tol": -0.10722088571526289
+    },
+    "diamond_c44": {
+     "err": -0.8305845634609881,
+     "tol": 7.217693000000001,
+     "err_over_tol": -0.11507618340943401
+    },
+    "dE_beta-Sn (meV/at)": {
+     "err": -0.20888471362923156,
+     "tol": 10.0,
+     "err_over_tol": -0.020888471362923156
+    },
+    "dE_sh (meV/at)": {
+     "err": -1.6121482439928059,
+     "tol": 10.0,
+     "err_over_tol": -0.1612148243992806
+    },
+    "dE_hex_diamond (meV/at)": {
+     "err": 0.38175272464968657,
+     "tol": 10.0,
+     "err_over_tol": 0.03817527246496866
+    },
+    "dE_bc8 (meV/at)": {
+     "err": -2.466042293605142,
+     "tol": 10.0,
+     "err_over_tol": -0.24660422936051418
+    },
+    "dE_st12 (meV/at)": {
+     "err": -3.010694374012246,
+     "tol": 10.0,
+     "err_over_tol": -0.3010694374012246
+    },
+    "dE_hcp (meV/at)": {
+     "err": 0.02223356446506841,
+     "tol": 10.0,
+     "err_over_tol": 0.002223356446506841
+    },
+    "dE_fcc (meV/at)": {
+     "err": 4.148669908659031,
+     "tol": 10.0,
+     "err_over_tol": 0.41486699086590306
+    },
+    "dE_bcc (meV/at)": {
+     "err": 1.7230389510416444,
+     "tol": 10.0,
+     "err_over_tol": 0.17230389510416444
+    },
+    "vacancy_energy": {
+     "err": -0.03473518304963363,
+     "tol": 0.1,
+     "err_over_tol": -0.34735183049633633
+    },
+    "dumbbell_interstitial_energy": {
+     "err": -0.23213903560099425,
+     "tol": 0.1,
+     "err_over_tol": -2.3213903560099425
+    },
+    "hexagonal_interstitial_energy": {
+     "err": -0.27491969457332743,
+     "tol": 0.1,
+     "err_over_tol": -2.7491969457332743
+    },
+    "tetrahedral_interstitial_energy": {
+     "err": -0.4508992527407827,
+     "tol": 0.1,
+     "err_over_tol": -4.508992527407827
+    },
+    "surface_100 (J/m2)": {
+     "err": -0.03614966423343757,
+     "tol": 0.10862534103237009,
+     "err_over_tol": -0.33279218173101116
+    },
+    "gamma_us glide (J/m2)": {
+     "err": 0.14005759095969061,
+     "tol": 0.17422302405368117,
+     "err_over_tol": 0.8038982891063606
+    },
+    "gamma_us shuffle (J/m2)": {
+     "err": -0.12750353077226828,
+     "tol": 0.16083041989252223,
+     "err_over_tol": -0.7927824279602999
+    },
+    "decohesion_max_stress": {
+     "err": -0.0043201584255437575,
+     "tol": 0.018907239186874755,
+     "err_over_tol": -0.22849229244123462
+    },
+    "phonon_f rms vs DFT (THz)": {
+     "err": 0.158343078337088,
+     "tol": null,
+     "err_over_tol": null
+    }
+   },
+   "never_fitted": {
+    "harness_name": "SIQ_dirls_knn_EV_res_knn_EV_res_0",
+    "diinterstitial_err": {
+     "EXT": -0.48700265250806396,
+     "TT": -0.9584594584074502,
+     "XEX": -0.17795625845572527,
+     "XT": -0.34713826225493616,
+     "W": -0.3700655201537586,
+     "XX3": -0.27065816444592894
+    },
+    "diinterstitial_mean_abs_err": 0.43521338603764387,
+    "gb_energy": 0.056003468569108365,
+    "gb_rel_err": -0.04009825263056928,
+    "vacancy_neb_barrier": 0.10347199837087828
+   }
+  },
+  "o4d20_knn_EV_res_6": {
+   "model": "o4d20",
+   "iterate": 6,
+   "G": 1.084903415367192,
+   "test": {
+    "E_meV_atom": 3.663952718326761,
+    "F_eV_A": 0.08580061697723233
+   },
+   "within_tolerance": 18,
+   "n_with_tolerance": 20,
+   "covered95": 18,
+   "properties": {
+    "diamond_bulk_modulus": {
+     "err": -0.6292888741707969,
+     "tol": 8.85966966666666,
+     "err_over_tol": -0.07102848050175205
+    },
+    "diamond_c11": {
+     "err": -1.7758980452380229,
+     "tol": 15.328990999999988,
+     "err_over_tol": -0.1158522465854422
+    },
+    "diamond_c12": {
+     "err": -0.055984288637169755,
+     "tol": 5.625008999999995,
+     "err_over_tol": -0.009952746499991344
+    },
+    "diamond_c44": {
+     "err": -3.4944865920899986,
+     "tol": 7.217693000000001,
+     "err_over_tol": -0.48415561483288333
+    },
+    "dE_beta-Sn (meV/at)": {
+     "err": -0.21641879729372704,
+     "tol": 10.0,
+     "err_over_tol": -0.021641879729372704
+    },
+    "dE_sh (meV/at)": {
+     "err": -1.496563902037451,
+     "tol": 10.0,
+     "err_over_tol": -0.1496563902037451
+    },
+    "dE_hex_diamond (meV/at)": {
+     "err": 0.3409148609989643,
+     "tol": 10.0,
+     "err_over_tol": 0.03409148609989643
+    },
+    "dE_bc8 (meV/at)": {
+     "err": -3.5285772790984993,
+     "tol": 10.0,
+     "err_over_tol": -0.3528577279098499
+    },
+    "dE_st12 (meV/at)": {
+     "err": -2.378266973494192,
+     "tol": 10.0,
+     "err_over_tol": -0.2378266973494192
+    },
+    "dE_hcp (meV/at)": {
+     "err": -0.4215484015333004,
+     "tol": 10.0,
+     "err_over_tol": -0.04215484015333004
+    },
+    "dE_fcc (meV/at)": {
+     "err": 4.5988030480543785,
+     "tol": 10.0,
+     "err_over_tol": 0.45988030480543785
+    },
+    "dE_bcc (meV/at)": {
+     "err": 1.4264016052720763,
+     "tol": 10.0,
+     "err_over_tol": 0.14264016052720763
+    },
+    "vacancy_energy": {
+     "err": -0.009850566282693762,
+     "tol": 0.1,
+     "err_over_tol": -0.09850566282693762
+    },
+    "dumbbell_interstitial_energy": {
+     "err": 0.06129047286231071,
+     "tol": 0.1,
+     "err_over_tol": 0.6129047286231071
+    },
+    "hexagonal_interstitial_energy": {
+     "err": -0.06923675574216759,
+     "tol": 0.1,
+     "err_over_tol": -0.6923675574216759
+    },
+    "tetrahedral_interstitial_energy": {
+     "err": -0.2525386914421688,
+     "tol": 0.1,
+     "err_over_tol": -2.525386914421688
+    },
+    "surface_100 (J/m2)": {
+     "err": -0.03670742414237216,
+     "tol": 0.10862534103237009,
+     "err_over_tol": -0.3379268943462597
+    },
+    "gamma_us glide (J/m2)": {
+     "err": 0.2096709202148226,
+     "tol": 0.17422302405368117,
+     "err_over_tol": 1.2034627532938431
+    },
+    "gamma_us shuffle (J/m2)": {
+     "err": -0.0786692287143782,
+     "tol": 0.16083041989252223,
+     "err_over_tol": -0.48914396149030953
+    },
+    "decohesion_max_stress": {
+     "err": -0.001720719638534457,
+     "tol": 0.018907239186874755,
+     "err_over_tol": -0.09100850851503302
+    },
+    "phonon_f rms vs DFT (THz)": {
+     "err": 0.1574679999629516,
+     "tol": null,
+     "err_over_tol": null
+    }
+   },
+   "never_fitted": {
+    "harness_name": "SIQ_dirls_knn_EV_res_knn_EV_res_6",
+    "diinterstitial_err": {
+     "EXT": 0.36993414151914195,
+     "TT": -0.43337549954856414,
+     "XEX": 0.10087349072129559,
+     "XT": 0.05396255557274632,
+     "W": 0.007238837837547862,
+     "XX3": 0.10223048304141447
+    },
+    "diinterstitial_mean_abs_err": 0.17793583470678506,
+    "gb_energy": 0.05846073416574306,
+    "gb_rel_err": 0.002019380441563531,
+    "vacancy_neb_barrier": 0.15416657992136606
+   }
+  },
+  "o3d12_benchmark": {
+   "model": "o3d12",
+   "iterate": null,
+   "G": 1.0,
+   "test": {
+    "E_meV_atom": 15.898070329623906,
+    "F_eV_A": 0.15836349455781312
+   },
+   "within_tolerance": 11,
+   "n_with_tolerance": 20,
+   "covered95": 17,
+   "properties": {
+    "diamond_bulk_modulus": {
+     "err": -4.68107561144447,
+     "tol": 8.85966966666666,
+     "err_over_tol": -0.5283578042482103
+    },
+    "diamond_c11": {
+     "err": -23.028302030615123,
+     "tol": 15.328990999999988,
+     "err_over_tol": -1.5022712212835887
+    },
+    "diamond_c12": {
+     "err": 4.492537598140885,
+     "tol": 5.625008999999995,
+     "err_over_tol": 0.7986720729052859
+    },
+    "diamond_c44": {
+     "err": 1.2343911109415302,
+     "tol": 7.217693000000001,
+     "err_over_tol": 0.1710229447195288
+    },
+    "dE_beta-Sn (meV/at)": {
+     "err": -2.0788870960188888,
+     "tol": 10.0,
+     "err_over_tol": -0.20788870960188888
+    },
+    "dE_sh (meV/at)": {
+     "err": -4.117825718765289,
+     "tol": 10.0,
+     "err_over_tol": -0.4117825718765289
+    },
+    "dE_hex_diamond (meV/at)": {
+     "err": 1.5521446265154282,
+     "tol": 10.0,
+     "err_over_tol": 0.15521446265154282
+    },
+    "dE_bc8 (meV/at)": {
+     "err": -1.2973565504523776,
+     "tol": 10.0,
+     "err_over_tol": -0.12973565504523776
+    },
+    "dE_st12 (meV/at)": {
+     "err": -17.031872474632337,
+     "tol": 10.0,
+     "err_over_tol": -1.7031872474632337
+    },
+    "dE_hcp (meV/at)": {
+     "err": 1.3915107334128152,
+     "tol": 10.0,
+     "err_over_tol": 0.13915107334128152
+    },
+    "dE_fcc (meV/at)": {
+     "err": -19.711452214266956,
+     "tol": 10.0,
+     "err_over_tol": -1.9711452214266956
+    },
+    "dE_bcc (meV/at)": {
+     "err": -30.81862360335208,
+     "tol": 10.0,
+     "err_over_tol": -3.081862360335208
+    },
+    "vacancy_energy": {
+     "err": -0.8808654724198277,
+     "tol": 0.1,
+     "err_over_tol": -8.808654724198277
+    },
+    "dumbbell_interstitial_energy": {
+     "err": -1.1806920174858533,
+     "tol": 0.1,
+     "err_over_tol": -11.806920174858533
+    },
+    "hexagonal_interstitial_energy": {
+     "err": -1.4475843937179889,
+     "tol": 0.1,
+     "err_over_tol": -14.475843937179889
+    },
+    "tetrahedral_interstitial_energy": {
+     "err": -1.7381180870943354,
+     "tol": 0.1,
+     "err_over_tol": -17.381180870943354
+    },
+    "surface_100 (J/m2)": {
+     "err": -0.06433684365672043,
+     "tol": 0.10862534103237009,
+     "err_over_tol": -0.5922820867144455
+    },
+    "gamma_us glide (J/m2)": {
+     "err": 0.07658137728603154,
+     "tol": 0.17422302405368117,
+     "err_over_tol": 0.43955945376332967
+    },
+    "gamma_us shuffle (J/m2)": {
+     "err": -0.5869232242095708,
+     "tol": 0.16083041989252223,
+     "err_over_tol": -3.6493296765735774
+    },
+    "decohesion_max_stress": {
+     "err": 0.010778412620526617,
+     "tol": 0.018907239186874755,
+     "err_over_tol": 0.5700680312971816
+    },
+    "phonon_f rms vs DFT (THz)": {
+     "err": 0.28576048647060276,
+     "tol": null,
+     "err_over_tol": null
+    }
+   },
+   "never_fitted": {
+    "harness_name": "SIQ_dirls_knn_grid_benchmark_54a8d4fb84d2",
+    "diinterstitial_err": {
+     "EXT": -1.4751710842068597,
+     "TT": -3.6241762439084404,
+     "XEX": -1.0964635039232062,
+     "XT": -1.893454229736796,
+     "W": -2.256355386891329,
+     "XX3": -1.2289153328845783
+    },
+    "diinterstitial_mean_abs_err": 1.9290892969252014,
+    "gb_energy": 0.0386398579099122,
+    "gb_rel_err": -0.33771125122256407,
+    "vacancy_neb_barrier": 0.23798084200643643
+   }
+  },
+  "o3d12_knn_EV_res_4": {
+   "model": "o3d12",
+   "iterate": 4,
+   "G": 1.0931465635927966,
+   "test": {
+    "E_meV_atom": 17.52036113226881,
+    "F_eV_A": 0.17237366138787708
+   },
+   "within_tolerance": 10,
+   "n_with_tolerance": 20,
+   "covered95": 19,
+   "properties": {
+    "diamond_bulk_modulus": {
+     "err": -7.035100161581141,
+     "tol": 8.85966966666666,
+     "err_over_tol": -0.7940589690437081
+    },
+    "diamond_c11": {
+     "err": -17.851386901261606,
+     "tol": 15.328990999999988,
+     "err_over_tol": -1.1645506805543575
+    },
+    "diamond_c12": {
+     "err": -1.626956791740902,
+     "tol": 5.625008999999995,
+     "err_over_tol": -0.2892363001980803
+    },
+    "diamond_c44": {
+     "err": -0.610344450034944,
+     "tol": 7.217693000000001,
+     "err_over_tol": -0.08456226248954395
+    },
+    "dE_beta-Sn (meV/at)": {
+     "err": 1.6359127799603357,
+     "tol": 10.0,
+     "err_over_tol": 0.16359127799603357
+    },
+    "dE_sh (meV/at)": {
+     "err": -1.6093986902774304,
+     "tol": 10.0,
+     "err_over_tol": -0.16093986902774304
+    },
+    "dE_hex_diamond (meV/at)": {
+     "err": 5.956127261441679,
+     "tol": 10.0,
+     "err_over_tol": 0.5956127261441679
+    },
+    "dE_bc8 (meV/at)": {
+     "err": -5.599160254320168,
+     "tol": 10.0,
+     "err_over_tol": -0.5599160254320168
+    },
+    "dE_st12 (meV/at)": {
+     "err": -25.57029144372791,
+     "tol": 10.0,
+     "err_over_tol": -2.557029144372791
+    },
+    "dE_hcp (meV/at)": {
+     "err": -22.680015308594648,
+     "tol": 10.0,
+     "err_over_tol": -2.2680015308594648
+    },
+    "dE_fcc (meV/at)": {
+     "err": -21.59643533951794,
+     "tol": 10.0,
+     "err_over_tol": -2.159643533951794
+    },
+    "dE_bcc (meV/at)": {
+     "err": -37.69946198002572,
+     "tol": 10.0,
+     "err_over_tol": -3.7699461980025717
+    },
+    "vacancy_energy": {
+     "err": -0.2301047934088274,
+     "tol": 0.1,
+     "err_over_tol": -2.301047934088274
+    },
+    "dumbbell_interstitial_energy": {
+     "err": -0.6736974075029138,
+     "tol": 0.1,
+     "err_over_tol": -6.7369740750291385
+    },
+    "hexagonal_interstitial_energy": {
+     "err": -0.48232473774260143,
+     "tol": 0.1,
+     "err_over_tol": -4.823247377426014
+    },
+    "tetrahedral_interstitial_energy": {
+     "err": -0.8097046741531813,
+     "tol": 0.1,
+     "err_over_tol": -8.097046741531813
+    },
+    "surface_100 (J/m2)": {
+     "err": -0.06790538371185262,
+     "tol": 0.10862534103237009,
+     "err_over_tol": -0.6251339058315774
+    },
+    "gamma_us glide (J/m2)": {
+     "err": 0.013803936193046651,
+     "tol": 0.17422302405368117,
+     "err_over_tol": 0.07923141196764795
+    },
+    "gamma_us shuffle (J/m2)": {
+     "err": -0.2676821282720565,
+     "tol": 0.16083041989252223,
+     "err_over_tol": -1.6643749885807662
+    },
+    "decohesion_max_stress": {
+     "err": 0.008721527364567383,
+     "tol": 0.018907239186874755,
+     "err_over_tol": 0.46127979227246424
+    },
+    "phonon_f rms vs DFT (THz)": {
+     "err": 0.30364499298444614,
+     "tol": null,
+     "err_over_tol": null
+    }
+   },
+   "never_fitted": {
+    "harness_name": "SIQ_dirls_knn_EV_res_knn_EV_res_4_6a24e163ccba",
+    "diinterstitial_err": {
+     "EXT": -1.1437014248043589,
+     "TT": -2.138940697849538,
+     "XEX": -0.3468552636255309,
+     "XT": -0.6558407698532909,
+     "W": -1.0994541466170915,
+     "XX3": -0.7200342415078991
+    },
+    "diinterstitial_mean_abs_err": 1.0174710907096183,
+    "gb_energy": 0.04380891601610053,
+    "gb_rel_err": -0.24911338335547933,
+    "vacancy_neb_barrier": 0.18339968110194604
+   }
+  }
+ },
+ "never_fitted_reference": {
+  "diinterstitial": {
+   "diinterstitial_formation_energy_EXT": 5.87523149275,
+   "diinterstitial_formation_energy_TT": 7.55743009275,
+   "diinterstitial_formation_energy_XEX": 5.74063509275,
+   "diinterstitial_formation_energy_XT": 5.54531379275,
+   "diinterstitial_formation_energy_W": 5.90445889275,
+   "diinterstitial_formation_energy_XX3": 5.79696669275
+  },
+  "gb_energy": 0.0583429176189995,
+  "castep_vacancy_path_barrier": 0.6534890599996288
+ }
+}

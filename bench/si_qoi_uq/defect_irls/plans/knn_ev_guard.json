@@ -1,0 +1,212 @@
+{
+ "about": [
+  "Fixed on 2026-12-03, after the knn run and the stopping figure (Facundo: 'go ahead and run what you think').",
+  "Finding: the defect rows' snapshot errors reach the 0.05 eV tolerance by x4, while the relaxed defect errors keep improving",
+  "to x8-x16. The bias-targeted IRLS therefore stalls, and every good model so far (knn_grid x8, the 24 Nov EV_tight) was stopped",
+  "by the guard. The 24 Nov EV_tight (old pair rows) pushed the defect-cell virials x10-13; that is what moved hex and tet.",
+  "Method set knn_EV_res: IRLS on the knn rows, energies and defect-cell virials, driven by each group's residual size (training",
+  "mean |r|, as in EV_tight), with targets below what the guard allows (energies 0.01 eV per cell, virials x0.25 of the benchmark",
+  "mean |r|). The targets set only the direction; the guard sets the stop. gamma 0.25 for finer steps. Selection: the lowest",
+  "held-out score within the 10 % guard (5 and 15 % also reported).",
+  "Map sets knn_EV_map_V3/V10/V30: constant multipliers, energies x1, 2, 4, 8 (all three defect classes) at virials x3, 10, 30",
+  "(interstitial and vacancy cells; divacancy cells have none). With knn_grid (virials x1) they map the energy x virial plane.",
+  "Picks from the map are hindsight, not a rule.",
+  "Data, guard (the same 200 configs) and harness as plans/knn_point_defects.json; the relaxed QoIs are never used for fitting or stopping."
+ ],
+ "data": {
+  "ref": "knn",
+  "k": 20,
+  "pool_min": 54,
+  "v_scale": 0.3,
+  "host": true,
+  "site_groups": false,
+  "scheme": "runs"
+ },
+ "rule": {
+  "target": "bias",
+  "gamma": 0.25,
+  "one_sided": true,
+  "cap": 10000.0,
+  "floor_se": true,
+  "max_iter": 30,
+  "patience": 3,
+  "delta": 0.01,
+  "tol_w": 0.01,
+  "guard": 0.1,
+  "guard_stop": 0.15,
+  "limits": [
+   0.05,
+   0.1,
+   0.15
+  ],
+  "select": "min_S"
+ },
+ "sets": [
+  {
+   "name": "knn_EV_res",
+   "rows": "diff",
+   "target": "mean_abs",
+   "groups": [
+    "E_interstitial",
+    "E_vacancy",
+    "E_divacancy",
+    "V_interstitial",
+    "V_vacancy"
+   ],
+   "tol": {
+    "E_interstitial": 0.01,
+    "E_vacancy": 0.01,
+    "E_divacancy": 0.01,
+    "V_interstitial": "x0.25",
+    "V_vacancy": "x0.25"
+   }
+  },
+  {
+   "name": "knn_EV_map_V3",
+   "rows": "diff",
+   "target": "mean_abs",
+   "groups": [
+    "E_interstitial",
+    "E_vacancy",
+    "E_divacancy",
+    "V_interstitial",
+    "V_vacancy"
+   ],
+   "tol": {
+    "E_interstitial": 0.01,
+    "E_vacancy": 0.01,
+    "E_divacancy": 0.01,
+    "V_interstitial": "x0.25",
+    "V_vacancy": "x0.25"
+   },
+   "grid": [
+    {
+     "E_interstitial": 1,
+     "E_vacancy": 1,
+     "E_divacancy": 1,
+     "V_interstitial": 3,
+     "V_vacancy": 3
+    },
+    {
+     "E_interstitial": 2,
+     "E_vacancy": 2,
+     "E_divacancy": 2,
+     "V_interstitial": 3,
+     "V_vacancy": 3
+    },
+    {
+     "E_interstitial": 4,
+     "E_vacancy": 4,
+     "E_divacancy": 4,
+     "V_interstitial": 3,
+     "V_vacancy": 3
+    },
+    {
+     "E_interstitial": 8,
+     "E_vacancy": 8,
+     "E_divacancy": 8,
+     "V_interstitial": 3,
+     "V_vacancy": 3
+    }
+   ]
+  },
+  {
+   "name": "knn_EV_map_V10",
+   "rows": "diff",
+   "target": "mean_abs",
+   "groups": [
+    "E_interstitial",
+    "E_vacancy",
+    "E_divacancy",
+    "V_interstitial",
+    "V_vacancy"
+   ],
+   "tol": {
+    "E_interstitial": 0.01,
+    "E_vacancy": 0.01,
+    "E_divacancy": 0.01,
+    "V_interstitial": "x0.25",
+    "V_vacancy": "x0.25"
+   },
+   "grid": [
+    {
+     "E_interstitial": 1,
+     "E_vacancy": 1,
+     "E_divacancy": 1,
+     "V_interstitial": 10,
+     "V_vacancy": 10
+    },
+    {
+     "E_interstitial": 2,
+     "E_vacancy": 2,
+     "E_divacancy": 2,
+     "V_interstitial": 10,
+     "V_vacancy": 10
+    },
+    {
+     "E_interstitial": 4,
+     "E_vacancy": 4,
+     "E_divacancy": 4,
+     "V_interstitial": 10,
+     "V_vacancy": 10
+    },
+    {
+     "E_interstitial": 8,
+     "E_vacancy": 8,
+     "E_divacancy": 8,
+     "V_interstitial": 10,
+     "V_vacancy": 10
+    }
+   ]
+  },
+  {
+   "name": "knn_EV_map_V30",
+   "rows": "diff",
+   "target": "mean_abs",
+   "groups": [
+    "E_interstitial",
+    "E_vacancy",
+    "E_divacancy",
+    "V_interstitial",
+    "V_vacancy"
+   ],
+   "tol": {
+    "E_interstitial": 0.01,
+    "E_vacancy": 0.01,
+    "E_divacancy": 0.01,
+    "V_interstitial": "x0.25",
+    "V_vacancy": "x0.25"
+   },
+   "grid": [
+    {
+     "E_interstitial": 1,
+     "E_vacancy": 1,
+     "E_divacancy": 1,
+     "V_interstitial": 30,
+     "V_vacancy": 30
+    },
+    {
+     "E_interstitial": 2,
+     "E_vacancy": 2,
+     "E_divacancy": 2,
+     "V_interstitial": 30,
+     "V_vacancy": 30
+    },
+    {
+     "E_interstitial": 4,
+     "E_vacancy": 4,
+     "E_divacancy": 4,
+     "V_interstitial": 30,
+     "V_vacancy": 30
+    },
+    {
+     "E_interstitial": 8,
+     "E_vacancy": 8,
+     "E_divacancy": 8,
+     "V_interstitial": 30,
+     "V_vacancy": 30
+    }
+   ]
+  }
+ ]
+}

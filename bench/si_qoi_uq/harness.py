@@ -16,7 +16,7 @@ import argparse, contextlib, json, os, pathlib, runpy, sys, time, types
 
 import numpy as np
 
-FW = pathlib.Path(os.path.expanduser("~/silicon-testing-framework"))
+FW = pathlib.Path(os.environ.get("SIQ_FW", os.path.expanduser("~/silicon-testing-framework")))
 RUNS = pathlib.Path(os.environ.get("SIQ_RUNS", "/storage/eng/essswb/projects/ace-jax/runs/si_qoi_uq"))
 ROOT = RUNS / "harness"
 REPO = pathlib.Path(__file__).resolve().parents[2]
